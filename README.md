@@ -70,8 +70,8 @@ ladder as you improve — common words, a wider vocabulary, Q-codes &amp; abbrev
 numbers (including cut numbers), RST &amp; exchanges, calling CQ, full QSO lines, callsigns, and
 then the DX end of the ladder: DX callsigns, DX exchanges, contest fragments, split &amp; pileup,
 and abroad callsigns. Key it **on screen**, with the **keyboard** (Space = straight key; Z / X or the arrows =
-paddle — with selectable iambic **Mode A or B**), or with **your own key or paddle** through a USB adapter (the `[` / `]` brackets a
-VBand-style adapter sends; flip the dit/dah swap if your levers come out reversed). Afterward you
+paddle — with selectable iambic **Mode A or B**), or with **your own key or paddle** through a USB adapter (left / right Ctrl as the VBand
+and Vail adapters send, or the `[` / `]` brackets; flip the dit/dah swap if your levers come out reversed). Afterward you
 get **fist feedback** — your estimated speed and how tight your letter/word spacing reads. Finish
 the word and it grades **automatically** — no button to press.
 

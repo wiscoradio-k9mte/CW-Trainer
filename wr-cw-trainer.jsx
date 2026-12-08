@@ -594,6 +594,14 @@ const QSO_SEND_PAUSE_MS = 1500;
 const QSO_AUTO_ADVANCE_MS = 4000;
 
 /* ================= KEY DECODER ================= */
+// Physical key codes (KeyboardEvent.code) accepted from the keyboard or a USB
+// key adapter.  ControlLeft/ControlRight are what the HRS VBand USB paddle
+// adapter and the Vail adapter (keyboard mode) send; the brackets cover
+// adapters that emit [ / ].  Codes are layout-independent.
+const STRAIGHT_CODES     = ["Space", "ControlLeft", "ControlRight"];
+const PADDLE_LEFT_CODES  = ["KeyZ", "ArrowLeft",  "BracketLeft",  "ControlLeft"];
+const PADDLE_RIGHT_CODES = ["KeyX", "ArrowRight", "BracketRight", "ControlRight"];
+
 function useKeyer({ keyWpm, freq, player, enabled, mode, swap, onError, modeB = false }) {
   const [decoded, setDecoded] = useState("");
   const [buffer, setBuffer] = useState("");
@@ -897,13 +905,13 @@ function useKeyer({ keyWpm, freq, player, enabled, mode, swap, onError, modeB = 
     const bugDitCode = () => swapRef.current ? "BracketRight" : "BracketLeft";
     // Secondary VBand bracket codes also trigger the dit (mirrors paddle handling).
     const bugDitCodes = () => swapRef.current
-      ? ["BracketRight", "KeyX", "ArrowRight"]
-      : ["BracketLeft",  "KeyZ", "ArrowLeft"];
+      ? ["BracketRight", "KeyX", "ArrowRight", "ControlRight"]
+      : ["BracketLeft",  "KeyZ", "ArrowLeft",  "ControlLeft"];
 
     const dn = (e) => {
       if (e.repeat || inField(e)) return;
       if (modeRef.current === "straight") {
-        if (e.code === "Space") { e.preventDefault(); straightDown(); }
+        if (STRAIGHT_CODES.includes(e.code)) { e.preventDefault(); straightDown(); }
       } else if (modeRef.current === "bug") {
         // Bug dit lever: bracket keys (+ Z/X/arrows for VBand compatibility) → auto dits.
         // Bug dah: Space bar → manual element, always forced to "-".
@@ -913,14 +921,14 @@ function useKeyer({ keyWpm, freq, player, enabled, mode, swap, onError, modeB = 
       } else {
         const left = swapRef.current ? "-" : ".";
         const right = swapRef.current ? "." : "-";
-        if (e.code === "KeyZ" || e.code === "ArrowLeft" || e.code === "BracketLeft") { e.preventDefault(); paddleDown(left); }
-        if (e.code === "KeyX" || e.code === "ArrowRight" || e.code === "BracketRight") { e.preventDefault(); paddleDown(right); }
+        if (PADDLE_LEFT_CODES.includes(e.code)) { e.preventDefault(); paddleDown(left); }
+        if (PADDLE_RIGHT_CODES.includes(e.code)) { e.preventDefault(); paddleDown(right); }
       }
     };
     const up = (e) => {
       if (inField(e)) return;
       if (modeRef.current === "straight") {
-        if (e.code === "Space") { e.preventDefault(); straightUp(); }
+        if (STRAIGHT_CODES.includes(e.code)) { e.preventDefault(); straightUp(); }
       } else if (modeRef.current === "bug") {
         // Bug dit keyup: ignored — the keep-alive timer owns release for keyboard input.
         // Bug dah keyup: end the manual element (forced classification to "-").
@@ -929,8 +937,8 @@ function useKeyer({ keyWpm, freq, player, enabled, mode, swap, onError, modeB = 
       } else {
         const left = swapRef.current ? "-" : ".";
         const right = swapRef.current ? "." : "-";
-        if (e.code === "KeyZ" || e.code === "ArrowLeft" || e.code === "BracketLeft") paddleUp(left);
-        if (e.code === "KeyX" || e.code === "ArrowRight" || e.code === "BracketRight") paddleUp(right);
+        if (PADDLE_LEFT_CODES.includes(e.code)) paddleUp(left);
+        if (PADDLE_RIGHT_CODES.includes(e.code)) paddleUp(right);
       }
     };
     window.addEventListener("keydown", dn);
@@ -2697,7 +2705,7 @@ function KeyTrainer({ player, settings, setSettings, isWide, railEl, suppressRai
         <div style={{ background: S.ground.panel, border: "1px solid #2E343C", borderRadius: 8, padding: "10px 12px", marginTop: 12 }}>
           <div style={{ ...S.label, color: "#F2A93B", marginBottom: 4 }}>Use the screen, a keyboard, or your own key</div>
           <p style={{ color: "#C9CDD3", fontSize: "0.8125rem", lineHeight: 1.6, fontFamily: "system-ui, sans-serif", margin: 0 }}>
-            Tap the on-screen key, or use the keyboard: <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>SPACE</span> for a straight key, <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>Z</span> and <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>X</span> (or the arrow keys, or the <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>[</span> / <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>]</span> brackets) for paddle dit and dah. <strong style={{ color: "#E8E2D6" }}>BUG mode</strong> simulates a semiautomatic key — the <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>[</span> bracket (or Z / ←) holds the dit lever for a stream of automatic dits; <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>SPACE</span> sends a hand-timed dah you control. A real key or paddle works too through a USB or Bluetooth adapter that emulates those keystrokes — straight keys on Space, paddles on Z / X, the arrow keys, or the <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>[</span> / <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>]</span> brackets that VBand-style USB paddle adapters send — on a computer or Android device. Use the ⇄ swap toggle (near the key-type selector) if your lever comes out on the wrong side. Made a mistake? Send eight dits in a row — the HH error signal — to wipe it and start over, just like on the air.
+            Tap the on-screen key, or use the keyboard: <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>SPACE</span> for a straight key, <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>Z</span> and <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>X</span> (or the arrow keys, or the <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>[</span> / <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>]</span> brackets) for paddle dit and dah. <strong style={{ color: "#E8E2D6" }}>BUG mode</strong> simulates a semiautomatic key — the <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>[</span> bracket (or Z / ←) holds the dit lever for a stream of automatic dits; <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>SPACE</span> sends a hand-timed dah you control. A real key or paddle works too through a USB or Bluetooth adapter that emulates those keystrokes — straight keys on Space, paddles on Z / X, the arrow keys, or the <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>[</span> / <span style={{ color: "#FFD89B", fontFamily: "ui-monospace, monospace" }}>]</span> brackets, or left / right Ctrl as sent by the VBand and Vail USB adapters — on a computer or Android device. Use the ⇄ swap toggle (near the key-type selector) if your lever comes out on the wrong side. Made a mistake? Send eight dits in a row — the HH error signal — to wipe it and start over, just like on the air.
           </p>
         </div>
       </IntroPanel>
