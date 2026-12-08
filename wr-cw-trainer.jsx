@@ -754,6 +754,9 @@ function useKeyer({ keyWpm, freq, player, enabled, mode, swap, onError, modeB = 
       el = lastEl.current === "." ? "-" : ".";
       // Mark that a squeeze (both paddles held) occurred during this run.
       squeezed.current = true;
+      // The alternation already serves any opposite-paddle latch; a stale latch
+      // would otherwise emit a spurious element after both paddles are released.
+      memory.current = null;
     } else if (memory.current) { el = memory.current; memory.current = null; }
     else if (ditHeld.current) el = ".";
     else if (dahHeld.current) el = "-";

@@ -289,3 +289,59 @@ describe("Iambic Mode B — extra element on squeeze release (core behavior)", (
     expect(/^\.+$/.test(peak)).toBe(true);
   });
 });
+
+// ===========================================================================
+// Stale Curtis memory after a squeeze.
+//
+// When the second lever goes down while the first element is still sounding,
+// paddleDown() latches it into `memory`.  The squeeze branch of sendNext() then
+// serves that lever through alternation, so the latch must be dropped there —
+// otherwise it survives the squeeze and is sent as a spurious element after
+// both levers are released (squeezed "A" came out as ".--" = W in Mode A).
+//
+// squeezePeak() presses dit then dah at t=0 (dit starts sounding, dah is
+// latched), holds both through the dah that starts at 2u, and releases during
+// that dah.  Correct iambic output:
+//   Mode A: ".-"   (finish the element in progress, then stop)
+//   Mode B: ".-."  (one extra alternating element)
+// ===========================================================================
+describe("Iambic — no stale memory element after squeeze release", () => {
+  it("Mode A: squeezed A (dit first, released during the dah) sends exactly .-", async () => {
+    vi.useRealTimers();
+    await setupPaddle({ modeB: false });
+    vi.useFakeTimers();
+    const peak = squeezePeak();
+    vi.advanceTimersByTime(500);
+    expect(peak).toBe(".-");
+  });
+
+  it("Mode B: squeezed A (dit first, released during the dah) sends exactly .-.", async () => {
+    vi.useRealTimers();
+    await setupPaddle({ modeB: true });
+    vi.useFakeTimers();
+    const peak = squeezePeak();
+    vi.advanceTimersByTime(500);
+    expect(peak).toBe(".-.");
+  });
+
+  it("a real Curtis-memory tap (no squeeze) is still honoured", async () => {
+    // Hold dit, tap dah briefly while the first dit sounds, release dit before
+    // the next loop tick: the latched dah must still be sent → ".-".
+    vi.useRealTimers();
+    await setupPaddle({ modeB: false });
+    vi.useFakeTimers();
+    let peak = "";
+    const sample = () => { const b = readKeyBuffer(); if (b.length > peak.length) peak = b; };
+    act(() => { window.dispatchEvent(kdn("BracketLeft")); });
+    act(() => { vi.advanceTimersByTime(20); });
+    act(() => { window.dispatchEvent(kdn("BracketRight")); });
+    act(() => { vi.advanceTimersByTime(20); });
+    act(() => { window.dispatchEvent(kup("BracketRight")); });
+    act(() => { vi.advanceTimersByTime(10); });
+    act(() => { window.dispatchEvent(kup("BracketLeft")); });
+    sample();
+    for (let i = 0; i < 24; i++) { act(() => { vi.advanceTimersByTime(30); }); sample(); }
+    act(() => { vi.advanceTimersByTime(500); });
+    expect(peak).toBe(".-");
+  });
+});
